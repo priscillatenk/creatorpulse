@@ -47,15 +47,6 @@ ANTHROPIC_API_KEY=your_key_here
 
 5. Open http://localhost:3000
 
----
-
-## Project Context
-
-Built as part of my application to Shopify's APM program. This project demonstrates:
-- Product thinking (metric selection, user segmentation)
-- Technical execution (API integration, backend development)
-- AI integration (Claude-powered analysis)
-- Pragmatic problem-solving (API endpoint changes, CORS handling)
 
 ---
 
