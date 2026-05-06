@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreatorPulse — TikTok Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #ff2d55;
+    --accent2: #00f5d4;
+    --accent3: #ffd60a;
+    --text: #f0f0f5;
+    --muted: #6b6b8a;
+    --card-glow: rgba(255, 45, 85, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,45,85,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,45,85,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding-left: 22px;
+  }
+
+  /* Setup card */
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .setup-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .input-row { grid-template-columns: 1fr; }
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,45,85,0.1);
+  }
+
+  input::placeholder { color: var(--muted); opacity: 0.5; }
+
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 28px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .btn:hover { background: #ff4d6d; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,45,85,0.3); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Profile card */
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .profile-inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .avatar-placeholder {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .profile-info { flex: 1; }
+
+  .profile-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .profile-handle { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+
+  .stats-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { text-align: left; }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent2);
+  }
+
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* Videos grid */
+  .section-header {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .video-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: default;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .video-card:hover {
+    border-color: rgba(255,45,85,0.3);
+    box-shadow: 0 4px 20px var(--card-glow);
+  }
+
+  .video-title {
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 36px;
+  }
+
+  .video-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .metric {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .metric-key { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+  .engagement-bar {
+    margin-top: 12px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .engagement-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .engagement-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Analysis card */
+  .analysis-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    display: none;
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .analysis-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent3));
+  }
+
+  .analysis-content {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .analysis-content h1,
+  .analysis-content h2,
+  .analysis-content h3 {
+    font-family: 'Syne', sans-serif;
+    color: var(--accent2);
+    margin: 20px 0 8px;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .analysis-content p { margin-bottom: 12px; }
+
+  .analysis-content strong, .analysis-content b {
+    color: var(--accent2);
+    font-weight: 600;
+  }
+
+  .analysis-content ul, .analysis-content ol {
+    padding-left: 20px;
+    margin-bottom: 12px;
+  }
+
+  .analysis-content li { margin-bottom: 6px; }
+
+  .analysis-content em { color: var(--muted); }
+
+  /* Loading */
+  .loading {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error */
+  .error-msg {
+    background: rgba(255,45,85,0.08);
+    border: 1px solid rgba(255,45,85,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--accent);
+    display: none;
+    margin-top: 12px;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+
+  .tag {
+    display: inline-block;
+    background: rgba(0,245,212,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(0,245,212,0.2);
+    border-radius: 4px;
+    font-size: 10px;
+    padding: 2px 8px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-left: 8px;
+  }
+
+  .analyze-btn {
+    background: linear-gradient(135deg, #00f5d4, #00b4d8);
+    color: #0a0a0f;
+  }
+
+  .analyze-btn:hover {
+    background: linear-gradient(135deg, #00f5d4, #00b4d8);
+    box-shadow: 0 8px 24px rgba(0,245,212,0.3);
+  }
+
+  .top-video-badge {
+    font-size: 10px;
+    background: rgba(255,214,10,0.15);
+    color: var(--accent3);
+    border: 1px solid rgba(255,214,10,0.3);
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .metric-card-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .metric-card-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent2);
+    margin-bottom: 4px;
+  }
+
+  .metric-card-note {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .underperformer-badge {
+    font-size: 10px;
+    background: rgba(255,45,85,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(255,45,85,0.3);
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <div class="logo-text">Creator<span>Pulse</span></div>
+    </div>
+    <div class="tagline">TikTok Analytics &times; AI Insights</div>
+  </div>
+
+  <!-- Setup -->
+  <div class="setup-card">
+    <div class="card-title">Connect Your Account</div>
+    <div class="input-group" style="margin-bottom:16px">
+      <label>TikTok Handle</label>
+      <input type="text" id="handle" placeholder="@yourcreatorname" />
+    </div>
+    <button class="btn" id="fetchBtn" onclick="fetchProfile()">
+      <span>↗</span> Fetch My Analytics
+    </button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- Profile -->
+  <div class="profile-card" id="profileCard">
+    <div class="profile-inner">
+      <div class="avatar-placeholder" id="avatarEl">🎬</div>
+      <div class="profile-info">
+        <div class="profile-name" id="profileName">—</div>
+        <div class="profile-handle" id="profileHandle">—</div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-num" id="statFollowers">—</div>
+            <div class="stat-label">Followers</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="statFollowing">—</div>
+            <div class="stat-label">Following</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="statLikes">—</div>
+            <div class="stat-label">Total Likes</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="statVideos">—</div>
+            <div class="stat-label">Videos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Videos -->
+  <div id="videosSection" class="hidden">
+    <div class="section-header">Performance Overview</div>
+    
+    <!-- Metrics Dashboard -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px;">
+      <div class="metric-card">
+        <div class="metric-card-label">Avg Engagement Rate</div>
+        <div class="metric-card-value" id="avgEngagement">—</div>
+        <div class="metric-card-note">Benchmark for your content</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-label">Avg Views per Video</div>
+        <div class="metric-card-value" id="avgViews">—</div>
+        <div class="metric-card-note">Typical reach</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-label">Share Rate</div>
+        <div class="metric-card-value" id="avgShareRate">—</div>
+        <div class="metric-card-note">Virality indicator</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-card-label">Comment Rate</div>
+        <div class="metric-card-value" id="avgCommentRate">—</div>
+        <div class="metric-card-note">Community strength</div>
+      </div>
+    </div>
+
+    <div class="section-header">Top Performers <span class="tag">Study These</span></div>
+    <div class="videos-grid" id="topVideosGrid"></div>
+
+    <div class="section-header" style="margin-top:32px">Underperformers <span class="tag">High Views, Low Engagement</span></div>
+    <div class="videos-grid" id="underperformersGrid"></div>
+
+    <div class="section-header" style="margin-top:32px">All Videos <span class="tag">Last 20</span></div>
+    <div class="videos-grid" id="videosGrid"></div>
+
+    <button class="btn analyze-btn" id="analyzeBtn" onclick="analyzeWithClaude()">
+      <span>✦</span> Get AI Growth Strategy
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loadingEl">
+    <div class="spinner"></div>
+    <span id="loadingText">Fetching your data...</span>
+  </div>
+
+  <!-- Analysis -->
+  <div class="analysis-card" id="analysisCard">
+    <div class="card-title">AI Growth Analysis <span class="tag">Powered by Claude</span></div>
+    <div class="analysis-content" id="analysisContent"></div>
+  </div>
+
+</div>
+
+<script>
+let profileData = null;
+let videosData = [];
+
+function formatNum(n) {
+  if (!n && n !== 0) return '—';
+  n = parseInt(n);
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+  return n.toString();
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('errorMsg').style.display = 'none';
+}
+
+function showLoading(text) {
+  const el = document.getElementById('loadingEl');
+  document.getElementById('loadingText').textContent = text;
+  el.style.display = 'flex';
+}
+
+function hideLoading() {
+  document.getElementById('loadingEl').style.display = 'none';
+}
+
+function calcEngagement(video) {
+  const views = parseInt(video.play_count || video.playCount || 0);
+  const likes = parseInt(video.like_count || video.likeCount || video.digg_count || 0);
+  const comments = parseInt(video.comment_count || video.commentCount || 0);
+  const shares = parseInt(video.share_count || video.shareCount || 0);
+  if (!views) return 0;
+  return ((likes + comments + shares) / views * 100).toFixed(2);
+}
+
+async function fetchProfile() {
+  hideError();
+  const handle = document.getElementById('handle').value.trim().replace('@','');
+
+  if (!handle) return showError('Please enter your TikTok handle.');
+
+  document.getElementById('fetchBtn').disabled = true;
+  showLoading('Fetching your TikTok profile...');
+
+  try {
+    // Fetch profile
+    const profileRes = await fetch(`/api/profile?handle=${encodeURIComponent(handle)}`);
+
+    if (!profileRes.ok) {
+      const err = await profileRes.json().catch(() => ({}));
+      throw new Error(err.message || `API error: ${profileRes.status}`);
+    }
+
+    const profile = await profileRes.json();
+    profileData = profile;
+
+    // Render profile
+    const user = profile.user || profile.userInfo?.user || profile;
+    const stats = profile.stats || profile.userInfo?.stats || {};
+
+    document.getElementById('profileName').textContent = user.nickname || user.name || handle;
+    document.getElementById('profileHandle').textContent = '@' + (user.uniqueId || user.handle || handle);
+    document.getElementById('statFollowers').textContent = formatNum(stats.followerCount || stats.fans);
+    document.getElementById('statFollowing').textContent = formatNum(stats.followingCount);
+    document.getElementById('statLikes').textContent = formatNum(stats.heartCount || stats.heart);
+    document.getElementById('statVideos').textContent = formatNum(stats.videoCount);
+
+    const avatarEl = document.getElementById('avatarEl');
+    if (user.avatarThumb || user.avatar_thumb || user.avatarLarger) {
+      const img = document.createElement('img');
+      img.src = user.avatarThumb || user.avatar_thumb || user.avatarLarger;
+      img.className = 'avatar';
+      img.onerror = () => {};
+      avatarEl.replaceWith(img);
+    }
+
+    document.getElementById('profileCard').style.display = 'block';
+
+    // Fetch videos
+    showLoading('Loading your recent videos...');
+    const videosRes = await fetch(`/api/videos?handle=${encodeURIComponent(handle)}`);
+
+    if (!videosRes.ok) throw new Error('Could not fetch videos.');
+    const videosJson = await videosRes.json();
+    videosData = videosJson.data || videosJson.videos || videosJson.items || videosJson || [];
+    if (!Array.isArray(videosData)) videosData = [];
+
+    // Sort by views desc, take top 20
+    videosData = videosData
+      .sort((a,b) => (parseInt(b.play_count||b.playCount||0)) - (parseInt(a.play_count||a.playCount||0)))
+      .slice(0, 20);
+
+    renderVideos();
+    document.getElementById('videosSection').classList.remove('hidden');
+
+  } catch(e) {
+    showError(e.message || 'Something went wrong. Check your API key and handle.');
+  } finally {
+    hideLoading();
+    document.getElementById('fetchBtn').disabled = false;
+  }
+}
+
+function renderVideos() {
+  // Calculate aggregate PM metrics
+  let totalViews = 0, totalLikes = 0, totalComments = 0, totalShares = 0;
+  let totalEngagement = 0;
+
+  videosData.forEach(v => {
+    const views = parseInt(v.play_count || v.playCount || 0);
+    const likes = parseInt(v.like_count || v.likeCount || v.digg_count || 0);
+    const comments = parseInt(v.comment_count || v.commentCount || 0);
+    const shares = parseInt(v.share_count || v.shareCount || 0);
+    
+    totalViews += views;
+    totalLikes += likes;
+    totalComments += comments;
+    totalShares += shares;
+    totalEngagement += parseFloat(calcEngagement(v));
+  });
+
+  const count = videosData.length || 1;
+  const avgEngRate = (totalEngagement / count).toFixed(2);
+  const avgViews = Math.round(totalViews / count);
+  const shareRate = totalViews > 0 ? ((totalShares / totalViews) * 100).toFixed(2) : 0;
+  const commentRate = totalViews > 0 ? ((totalComments / totalViews) * 100).toFixed(2) : 0;
+
+  // Update metric cards
+  document.getElementById('avgEngagement').textContent = avgEngRate + '%';
+  document.getElementById('avgViews').textContent = formatNum(avgViews);
+  document.getElementById('avgShareRate').textContent = shareRate + '%';
+  document.getElementById('avgCommentRate').textContent = commentRate + '%';
+
+  // Identify top performers (top 5 by engagement rate)
+  const byEngagement = [...videosData].sort((a,b) => parseFloat(calcEngagement(b)) - parseFloat(calcEngagement(a)));
+  const topPerformers = byEngagement.slice(0, 5);
+
+  // Identify underperformers (high views, low engagement)
+  const sortedByViews = [...videosData].sort((a,b) => 
+    (parseInt(b.play_count||b.playCount||0)) - (parseInt(a.play_count||a.playCount||0))
+  );
+  const medianViewsThreshold = parseInt(sortedByViews[Math.floor(count/2)]?.play_count || sortedByViews[Math.floor(count/2)]?.playCount || 0);
+  const engThreshold = parseFloat(avgEngRate) * 0.75;
+
+  const underperformers = videosData.filter(v => {
+    const views = parseInt(v.play_count || v.playCount || 0);
+    const eng = parseFloat(calcEngagement(v));
+    return views >= medianViewsThreshold && eng < engThreshold;
+  }).slice(0, 5);
+
+  // Render top performers
+  const topGrid = document.getElementById('topVideosGrid');
+  topGrid.innerHTML = '';
+  topPerformers.forEach((v, i) => {
+    topGrid.appendChild(createVideoCard(v, i, 'top'));
+  });
+
+  // Render underperformers
+  const underGrid = document.getElementById('underperformersGrid');
+  underGrid.innerHTML = '';
+  if (underperformers.length > 0) {
+    underperformers.forEach((v, i) => {
+      underGrid.appendChild(createVideoCard(v, i, 'under'));
+    });
+  } else {
+    underGrid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--muted); padding:24px; font-size:13px;">✓ No underperformers detected — all videos performing well!</div>';
+  }
+
+  // Render all videos
+  const grid = document.getElementById('videosGrid');
+  grid.innerHTML = '';
+  videosData.forEach((v, i) => {
+    grid.appendChild(createVideoCard(v, i, 'all'));
+  });
+}
+
+function createVideoCard(v, index, section) {
+  const views = parseInt(v.play_count || v.playCount || 0);
+  const likes = parseInt(v.like_count || v.likeCount || v.digg_count || 0);
+  const comments = parseInt(v.comment_count || v.commentCount || 0);
+  const shares = parseInt(v.share_count || v.shareCount || 0);
+  const eng = calcEngagement(v);
+  const engPct = Math.min(parseFloat(eng) * 10, 100);
+  const title = v.title || v.desc || v.description || 'Untitled video';
+
+  const shareToView = views > 0 ? ((shares / views) * 100).toFixed(2) : 0;
+  const commentToLike = likes > 0 ? ((comments / likes) * 100).toFixed(2) : 0;
+
+  const card = document.createElement('div');
+  card.className = 'video-card';
+  card.style.animationDelay = `${index * 0.05}s`;
+  
+  let badge = '';
+  if (section === 'top' && index === 0) {
+    badge = '<div class="top-video-badge">🏆 #1 Engagement</div>';
+  } else if (section === 'top') {
+    badge = `<div class="top-video-badge">Top ${index + 1}</div>`;
+  } else if (section === 'under') {
+    badge = '<div class="underperformer-badge">⚠ Algorithm pushed, low retention</div>';
+  }
+
+  card.innerHTML = `
+    ${badge}
+    <div class="video-title">${title}</div>
+    <div class="video-metrics">
+      <div class="metric">
+        <div class="metric-val">${formatNum(views)}</div>
+        <div class="metric-key">Views</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">${formatNum(likes)}</div>
+        <div class="metric-key">Likes</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">${formatNum(comments)}</div>
+        <div class="metric-key">Comments</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">${formatNum(shares)}</div>
+        <div class="metric-key">Shares</div>
+      </div>
+    </div>
+    <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:10px;">
+      <div style="text-align:center;">
+        <div style="color:var(--accent2); font-weight:700;">${shareToView}%</div>
+        <div style="color:var(--muted);">Share Rate</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="color:var(--accent2); font-weight:700;">${commentToLike}%</div>
+        <div style="color:var(--muted);">Comment/Like</div>
+      </div>
+    </div>
+    <div class="engagement-bar">
+      <div class="engagement-fill" style="width:${engPct}%"></div>
+    </div>
+    <div class="engagement-label">
+      <span>Total Engagement</span>
+      <span>${eng}%</span>
+    </div>
+  `;
+  return card;
+}
+
+async function analyzeWithClaude() {
+  hideError();
+
+  document.getElementById('analyzeBtn').disabled = true;
+  showLoading('Claude is analyzing your content...');
+
+  const analysisCard = document.getElementById('analysisCard');
+  const analysisContent = document.getElementById('analysisContent');
+  analysisCard.style.display = 'none';
+  analysisContent.textContent = '';
+
+  try {
+    const user = profileData?.user || profileData?.userInfo?.user || profileData || {};
+    const stats = profileData?.stats || profileData?.userInfo?.stats || {};
+
+    const videoSummary = videosData.slice(0, 20).map((v, i) => {
+      const title = v.title || v.desc || v.description || 'Untitled';
+      const views = parseInt(v.play_count || v.playCount || 0);
+      const likes = parseInt(v.like_count || v.likeCount || v.digg_count || 0);
+      const comments = parseInt(v.comment_count || v.commentCount || 0);
+      const shares = parseInt(v.share_count || v.shareCount || 0);
+      const eng = calcEngagement(v);
+      return `${i+1}. "${title}" — ${formatNum(views)} views, ${formatNum(likes)} likes, ${formatNum(comments)} comments, ${formatNum(shares)} shares, ${eng}% engagement`;
+    }).join('\n');
+
+    const prompt = `You are a world-class TikTok growth strategist analyzing a food content creator's account.
+
+Creator: @${user.uniqueId || user.handle || 'creator'}
+Followers: ${formatNum(stats.followerCount || stats.fans)}
+Total Likes: ${formatNum(stats.heartCount || stats.heart)}
+Videos Analyzed: ${formatNum(stats.videoCount)}
+
+**Account-Level Metrics:**
+- Average Engagement Rate: ${document.getElementById('avgEngagement').textContent}
+- Average Views per Video: ${document.getElementById('avgViews').textContent}
+- Share Rate (shares/views): ${document.getElementById('avgShareRate').textContent}
+- Comment Rate (comments/views): ${document.getElementById('avgCommentRate').textContent}
+
+**Recent Videos (sorted by views):**
+${videoSummary}
+
+Provide a sharp, data-driven growth analysis covering:
+
+**1. What's Working**
+Identify patterns in the top-performing videos. Which content types, topics, or formats drive the most views AND engagement? Reference specific video titles and metrics.
+
+**2. Engagement Quality Analysis**
+Looking at share rate and comment-to-like ratio: which videos indicate strong community connection vs. passive viewing? What does this tell us about content depth?
+
+**3. Algorithm Signals**
+Based on share rates and underperformer patterns (high views but low engagement), what content is the algorithm pushing that audiences aren't connecting with? Why might that be?
+
+**4. Growth Levers**
+Given the account-level metrics, what are the 3 highest-leverage actions to improve overall performance? Be specific about which metric each action targets.
+
+**5. Content Gaps**
+What types of food content are clearly missing that could unlock new audience segments or improve engagement rates?
+
+**6. This Week's Action Items**
+Give 3 specific, concrete video ideas this creator should film this week. For each idea, explain:
+- What problem/gap it addresses
+- Expected engagement driver (shares, comments, or views)
+- One tactical execution tip
+
+Be direct, specific, and reference actual video titles and numbers from the data. Frame everything through a product management lens: metrics, hypotheses, and actionable experiments.`;
+
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Claude API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || 'No analysis returned.';
+
+    analysisCard.style.display = 'block';
+
+    analysisContent.innerHTML = marked.parse(text);
+
+  } catch(e) {
+    showError(e.message || 'Analysis failed. Check your Anthropic API key.');
+  } finally {
+    hideLoading();
+    document.getElementById('analyzeBtn').disabled = false;
+  }
+}
+</script>
+</body>
+</html>
